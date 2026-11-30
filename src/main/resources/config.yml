@@ -1,6 +1,19 @@
-# {name} is replaced by the optional argument or the command sender's name.
-greeting: 'Hallo {name}!'
-
-# Optional scheduler example: log a heartbeat every 30 seconds.
-heartbeat:
-  enabled: false
+enabled: true
+# 0 = anhand des exakten Namens suchen. Eine feste ID hat Vorrang.
+launcher-channel-id: 0
+launcher-channel-name: '➕ Channel erstellen'
+create-launcher: true
+# 0 = Hauptebene. Sonst unterhalb dieses vorhandenen Channels erstellen.
+parent-channel-id: 0
+channel-name-template: '{name}s Channel'
+# 0 = unbegrenzt.
+default-max-clients: 10
+# Auch der TS-Server selbst löscht leere temporäre Channels nach dieser Frist.
+delete-delay-seconds: 30
+max-channels: 25
+creation-cooldown-seconds: 15
+# Optional: vorhandene Channelgruppe zuweisen. 0 = keine; Besitzer nutzt !temp.
+owner-channel-group-id: 0
+# Framework-Medienbots und Query-Clients werden automatisch übersprungen.
+ignore-server-group-ids: []
+ignore-unique-ids: []

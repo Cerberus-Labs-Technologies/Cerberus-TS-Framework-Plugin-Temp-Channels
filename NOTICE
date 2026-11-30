@@ -1,4 +1,5 @@
-Cerberus TS Plugin Template — Cerberus Labs
+Cerberus TS Temp Channels — Cerberus Labs
+Based on the Cerberus TS Plugin Template (MIT).
 
 Template sources are MIT licensed. The Gradle wrapper scripts and wrapper JAR
 originate from Gradle and retain their Apache License 2.0 notices.

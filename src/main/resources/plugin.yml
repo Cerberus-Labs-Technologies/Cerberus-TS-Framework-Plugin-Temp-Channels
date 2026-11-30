@@ -3,14 +3,9 @@ version: "${pluginVersion}"
 main: "${pluginMainClass}"
 api-version: '2.0'
 author: Cerberus Labs
-description: Kotlin-Plugin-Template für Cerberus TS
+description: Persönliche temporäre Channels mit automatischer Bereinigung und Websteuerung
 commands:
-  example:
-    description: Sendet eine konfigurierbare Begrüßung
-    usage: '<command> [Name]'
-    aliases: [ex]
-  example-reload:
-    description: Lädt die Plugin-Konfiguration neu
-    usage: '<command>'
-    permission: exampleplugin.reload
-    permission-message: 'Dir fehlt die Berechtigung exampleplugin.reload.'
+  temp:
+    description: Verwaltet deinen temporären Channel
+    usage: '<command> [info | name <Name> | limit <0-100> | reload]'
+    aliases: [tempchannel]

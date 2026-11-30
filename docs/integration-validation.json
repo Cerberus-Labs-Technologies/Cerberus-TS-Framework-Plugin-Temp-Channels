@@ -1,57 +1,55 @@
 {
-  "mode": "isolated-framework-fixture",
+  "mode": "isolated-real-framework",
   "frameworkCommit": "6be3006",
   "checks": [
     {
-      "name": "Built template JAR uploads and activates without restarting",
+      "name": "Plugin upload activation and permanent launcher creation work without restart",
       "passed": true
     },
     {
-      "name": "Plugin status API requires a token and supports read-only access",
+      "name": "Entering launcher creates a temporary room moves its owner and assigns optional channel group",
       "passed": true
     },
     {
-      "name": "Plugin web page renders real API data",
+      "name": "Status requires authentication and read tokens cannot alter settings",
       "passed": true
     },
     {
-      "name": "Plugin page fits 1440px",
+      "name": "Actual chat commands enforce room ownership and admin reload permission",
       "passed": true
     },
     {
-      "name": "Plugin page fits 768px",
+      "name": "Web page shows actual channel and owner status",
       "passed": true
     },
     {
-      "name": "Plugin page fits 390px",
+      "name": "Control page fits 1440px",
       "passed": true
     },
     {
-      "name": "Plugin page fits 320px",
+      "name": "Control page fits 768px",
       "passed": true
     },
     {
-      "name": "Reloaded operator configuration is exposed immediately",
+      "name": "Control page fits 390px",
       "passed": true
     },
     {
-      "name": "Disabling unregisters routes and navigation",
+      "name": "Control page fits 320px",
       "passed": true
     },
     {
-      "name": "Reactivation preserves operator configuration and restores web page",
+      "name": "Settings persist through web form and polling preserves unsaved edits",
       "passed": true
     },
     {
-      "name": "Deletion unloads template JAR and retains plugin data",
+      "name": "Disable and re-enable preserve ownership and owner commands continue working",
+      "passed": true
+    },
+    {
+      "name": "Reentering launcher reuses occupied room and empty room deletion is non-forced",
       "passed": true
     }
   ],
-  "browserErrors": [],
-  "eventListenerProbe": {
-    "event": "ClientJoinEvent",
-    "source": "published explicitly by isolated harness; native wire mapping covered by framework tests",
-    "loadedTemplateListenerInvoked": true,
-    "removedAfterPluginDeletion": true
-  }
+  "browserErrors": []
 }

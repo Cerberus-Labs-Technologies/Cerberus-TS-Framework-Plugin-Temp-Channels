@@ -1,17 +1,14 @@
-# Template-Prüfung
+# Temp-Channels-Prüfung
 
-Geprüft am 30. November 2026 gegen Cerberus TS `6be3006` (API 2.0), JDK 21.
+Geprüft am 30. November 2026 mit JDK 21 gegen Cerberus TS `6be3006`, API-Snapshot `2.0.0-6be3006`.
 
-- Eigenständiger Build mit `./gradlew clean build` und aktiver SHA-256-Abhängigkeitsprüfung: sechs JUnit-Tests erfolgreich. Kein Framework-Checkout und keine TeamSpeak-Zugangsdaten nötig.
-- Das gebaute JAR wurde im echten Framework-Webinterface hochgeladen und ohne Neustart aktiviert. Die lokale Testinstanz verwendet einen simulierten TeamSpeak-Query-Server und greift auf keinen produktiven Server zu.
-- Plugin-API mit Token zugänglich, ohne Token gesperrt; ein Lesetoken kann das Plugin nicht deaktivieren.
-- Eigene Plugin-Seite mit tatsächlichen API-Daten; geprüft bei 1440, 768, 390 und 320 Pixel Breite. Keine Browserfehler.
-- Konsolenbefehle: `example` → `Hallo CONSOLE!`, `ex "Kotlin Welt"` → `Hallo Kotlin Welt!`, ungültige Argumente → Usage.
-- Betreiber-Konfiguration geändert, `example-reload` ausgeführt, danach `example Cerberus` → `Willkommen Cerberus.`.
-- Deaktivierung entfernt API und Navigation. Erneute Aktivierung stellt beides wieder her und erhält die Betreiber-Konfiguration. Löschen entfernt das Plugin, erhält aber sein Datenverzeichnis.
+- Gradle-Build mit aktiver SHA-256-Abhängigkeitsprüfung und Quellenprüfung für 14 Abhängigkeiten.
+- 31 erfolgreiche JUnit-Tests prüfen Erstellung/Wiederverwendung, mehrere Besitzer und gleichzeitige Sitzungen derselben UID, Namen, Limits, Ausnahmen, Cooldown, leere/belegte Räume und Löschrennen, persistierte Zuordnungen, fremde Server, wiederverwendete IDs, geänderte Channelmarkierungen/-typen/-Parents, fehlgeschlagene Erstellung/Moves/Dateischreibvorgänge und optionale Gruppenrechte.
+- Protokolltests kontrollieren echte temporäre Flags, serverseitige Löschfrist, `force=0`, erneute Client-Identitätsprüfung, keine Löschung von Räumen mit Unterchannels und begrenzte editierbare Eigenschaften.
+- Das tatsächlich gebaute JAR wurde per Upload-API im echten Framework aktiviert. Ein simulierter Server bestätigt Erstellungs-Channel, Raum, Move und optionale Besitzergruppe; Besitzerzuordnung liegt vor dem Neustart auf der Platte.
+- Echte Framework-Chatverarbeitung prüft fremde Gastaktionen, Erstellerbefehle und Adminberechtigungen. Deaktivieren/Aktivieren erhält Besitzerrechte und Konfiguration. Erneuter Launcher-Beitritt verwendet denselben Raum; Aufräumen entfernt ausschließlich den leeren eigenen Raum.
+- Browserprüfungen bei 1440, 768, 390 und 320 Pixel Breite. Reale Plugin-API-Daten, gespeicherte Webeinstellungen, erhaltene ungespeicherte Eingaben bei Polling, abgelehnte ungültige Einstellungen und Tokenrechte; keine Browserfehler.
 
-Die elf Browserprüfungen sind in [integration-validation.json](integration-validation.json) festgehalten. Die wiederholbaren Command-/Paketprüfungen liegen unter `src/test/kotlin`; die Browserprüfung nutzt das separate lokale Test-Harness des Frameworks. Der GitHub-Workflow führt die eigenständigen Builds zusätzlich auf Linux und Windows aus.
+Die Integration nutzt einen lokalen simulierten TeamSpeak-Query-Server. Kein Produktivserver wurde verändert. Die Query-Operationen wurden mit der mit TS6 ausgelieferten Hilfe für `clientlist`, `channelcreate`, `channelinfo`, `channeldelete`, `clientmove`, `channeledit` und `setclientchannelgroup` abgeglichen. Die native Löschfrist ist außerdem in der TeamSpeak-[Channel-Dokumentation](https://teamspeakdocs.github.io/PluginAPI/client_html/ar01s22s02.html) beschrieben. Ein abschließender Test mit dem konkreten TS6-Server und dessen Rechtesatz steht noch aus.
 
-Nach dem Update auf API `2.0.0-6be3006` erneut gebaut und über das Webinterface geladen: alle sechs Tests und elf Browserprüfungen erfolgreich. Zusätzlich im isolierten Harness ein `ClientJoinEvent` veröffentlicht: der neue Template-Listener protokolliert den Beitritt; nach dem Löschen reagiert er nicht mehr. Die echte Zuordnung vom Query-Datenstrom zu den typisierten Events prüft der Framework-Test `TeamSpeakEventsTest`.
-
-Nach dem IntelliJ-Quellenfehler zusätzlich `./gradlew clean build verifyIdeSources` mit aktiver Prüfsummenprüfung ausgeführt: sechs Tests erfolgreich und Quellen-JARs für 14 ausgewählte Abhängigkeiten geprüft. 13 fehlende Quellen-Prüfsummen ergänzt; bestehende Einträge unverändert. Der Quellen-Check ist in beiden CI-Builds (Linux und Windows) enthalten.
+Wiederholbar über `tools/TempIntegration.java` und `tools/check-integration.mjs`, siehe README. Einzelprüfungen: [integration-validation.json](integration-validation.json). JUnit-Berichte liegen unter `build/reports/tests/test` und als CI-Build-Artefakt vor.
