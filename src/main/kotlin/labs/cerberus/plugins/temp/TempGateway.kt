@@ -34,8 +34,11 @@ interface TempGateway {
 }
 
 class TeamSpeakTempGateway(private val server: TeamSpeakServer, private val protectedIds: () -> Set<Int> = { emptySet() }) : TempGateway {
+    private val home = QueryHome(server)
     override val connected get() = server.isConnected
     override fun snapshot(): TempSnapshot {
+        // Also evicts a Query client left in an old temp room before counting occupants.
+        home.restore()
         val uid = server.serverInfo()["virtualserver_unique_identifier"]?.takeIf(String::isNotBlank)
             ?: error("Server-UID fehlt; keine sichere Channel-Zuordnung möglich.")
         val protected = protectedIds()
@@ -54,7 +57,7 @@ class TeamSpeakTempGateway(private val server: TeamSpeakServer, private val prot
         check(matches.size <= 1) { "Mehrere Erstellungs-Channels mit demselben Namen; feste ID konfigurieren." }
         matches.singleOrNull()?.let { return it.id }
         check(settings.createLauncher) { "Erstellungs-Channel fehlt; ID setzen oder Erstellung aktivieren." }
-        val id = server.execute(command("channelcreate","channel_name" to settings.launcherName,"channel_flag_permanent" to 1)).single().getValue("cid").toInt()
+        val id = home.after { server.execute(command("channelcreate","channel_name" to settings.launcherName,"channel_flag_permanent" to 1)).single().getValue("cid").toInt() }
         server.invalidate(); return id
     }
     override fun create(settings: TempSettings, record: ManagedChannel, name: String): Int {
@@ -62,7 +65,7 @@ class TeamSpeakTempGateway(private val server: TeamSpeakServer, private val prot
         val props = mapOf("channel_name" to name, "cpid" to settings.parentId.toString(),
             "channel_flag_permanent" to "0", "channel_flag_semi_permanent" to "0", "channel_delete_delay" to settings.deleteDelay.toString(),
             "channel_description" to "Temporärer Channel. Mit !temp name und !temp limit verwalten.\n\n${record.marker}") + limit(settings.maxClients)
-        val id = server.execute(QueryCommand("channelcreate",props)).single().getValue("cid").toInt()
+        val id = home.after { server.execute(QueryCommand("channelcreate",props)).single().getValue("cid").toInt() }
         server.invalidate(); return id
     }
     private fun verifyClient(client: TempClient) {
@@ -72,12 +75,12 @@ class TeamSpeakTempGateway(private val server: TeamSpeakServer, private val prot
             (client.databaseId == null || fresh["client_database_id"]?.toIntOrNull() == client.databaseId)) { "Client-Sitzung oder Channel hat sich geändert." }
     }
     override fun move(client: TempClient, target: Int) {
-        verifyClient(client); server.move(client.id,target).checked(); server.invalidate()
+        home.after { verifyClient(client); server.move(client.id,target).checked() }; server.invalidate()
     }
     override fun grantOwner(client: TempClient, target: Int, group: Int) {
         require(group > 0 && client.databaseId != null && client.databaseId > 0)
         verifyClient(client.copy(channelId=target))
-        server.execute(command("setclientchannelgroup","cgid" to group,"cid" to target,"cldbid" to client.databaseId)).checked()
+        home.after { server.execute(command("setclientchannelgroup","cgid" to group,"cid" to target,"cldbid" to client.databaseId)).checked() }
     }
     override fun inspect(id: Int): TempChannel? {
         val row = try { server.execute(command("channelinfo","cid" to id)).single() }
@@ -97,7 +100,7 @@ class TeamSpeakTempGateway(private val server: TeamSpeakServer, private val prot
     override fun edit(record: ManagedChannel, properties: Map<String,String>) {
         require(properties.isNotEmpty() && properties.keys.all { it in setOf("channel_name","channel_maxclients","channel_flag_maxclients_unlimited") })
         check(inspect(record.id)?.matches(record) == true) { "Dieser Channel wird nicht mehr vom Plugin verwaltet." }
-        server.execute(QueryCommand("channeledit",mapOf("cid" to record.id.toString())+properties)).checked(); server.invalidate()
+        home.after { server.execute(QueryCommand("channeledit",mapOf("cid" to record.id.toString())+properties)).checked() }; server.invalidate()
     }
     companion object {
         fun limit(value: Int): Map<String,String> = mapOf("channel_maxclients" to value.toString(), "channel_flag_maxclients_unlimited" to if(value==0) "1" else "0")

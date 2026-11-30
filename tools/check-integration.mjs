@@ -34,17 +34,21 @@ try {
   const api=async (endpoint,method='GET',body,token=meta.admin) => fetch(meta.url+endpoint,{method,body,headers:{...(token?{Authorization:'Bearer '+token}:{}),...(body?{'Content-Type':'application/java-archive'}:{})}});
   const status=async()=>{const r=await api('/api/plugins/temp-channels/status');assert.equal(r.status,200);return r.json();};
   await check('Plugin upload activation and permanent launcher creation work without restart',async()=>{
-    const r=await api('/api/web/plugins/upload?filename=temp-channels-1.0.0.jar','POST',await fs.readFile(path.join(root,'build/libs/temp-channels-1.0.0.jar')));
+    const r=await api('/api/web/plugins/upload?filename=temp-channels-1.0.1.jar','POST',await fs.readFile(path.join(root,'build/libs/temp-channels-1.0.1.jar')));
     assert.equal(r.status,201,await r.clone().text());assert.equal((await api('/api/web/plugins/temp-channels/enable','POST')).status,200);
     await expect.poll(async()=>(await status()).launcherId).toBe(20);
   });
   let room;
   await check('Entering launcher creates a temporary room moves its owner and assigns optional channel group',async()=>{
     await input('join 10 20');await expect.poll(async()=>(await status()).channels.length).toBe(1);
-    room=(await status()).channels[0].id;await input('dump');assert.deepEqual(dump.moves,['10:'+room]);
+    room=(await status()).channels[0].id;await input('dump');assert.ok(dump.moves.includes('10:'+room));assert.equal(dump.queryChannel,'1');
     assert.equal(dump.channels[room].channel_flag_permanent,'0');assert.equal(dump.channels[room].channel_delete_delay,'5');
     assert.ok(dump.groups.includes('5:'+room+':10'));
     assert.match(await fs.readFile(path.join(meta.data,'plugins/temp-channels/channels.properties'),'utf8'),/user-10/);
+  });
+  await check('An externally moved Query client returns to default and cannot keep a temp room alive',async()=>{
+    await input('join 99 '+room);
+    await expect.poll(async()=>{await input('dump');return dump.queryChannel;},{timeout:15000}).toBe('1');
   });
   await check('Status requires authentication and read tokens cannot alter settings',async()=>{
     assert.equal((await api('/api/plugins/temp-channels/status','GET',undefined,null)).status,401);
@@ -95,7 +99,7 @@ try {
     await input('chat 10 !temp name Nach Neustart');await input('dump');assert.equal(dump.channels[room].channel_name,'Nach Neustart');
   });
   await check('Reentering launcher reuses occupied room and empty room deletion is non-forced',async()=>{
-    await input('join 10 20');await expect.poll(async()=>{await input('dump');return dump.moves.length;}).toBe(2);
+    await input('join 10 20');await expect.poll(async()=>{await input('dump');return dump.moves.filter(move=>move.startsWith('10:')).length;}).toBe(2);
     assert.equal(dump.moves.at(-1),'10:'+room);assert.equal((await status()).channels.length,1);
     await input('join 10 1');await input('join 11 1');await expect.poll(async()=>(await status()).channels.length,{timeout:20000}).toBe(0);
     await input('dump');assert.ok(dump.deletes.includes(''+room));assert.equal(dump.channels[20].channel_flag_permanent,'1');assert.ok(dump.channels[1]);

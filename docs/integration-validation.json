@@ -11,6 +11,10 @@
       "passed": true
     },
     {
+      "name": "An externally moved Query client returns to default and cannot keep a temp room alive",
+      "passed": true
+    },
+    {
       "name": "Status requires authentication and read tokens cannot alter settings",
       "passed": true
     },

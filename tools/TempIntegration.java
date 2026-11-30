@@ -17,8 +17,8 @@ public class TempIntegration {
         final List<String> moves=new CopyOnWriteArrayList<>(),deletes=new CopyOnWriteArrayList<>(),groups=new CopyOnWriteArrayList<>();
         final List<kotlin.jvm.functions.Function1<? super QueryNotification,kotlin.Unit>> notifications=new CopyOnWriteArrayList<>();
         Query() {
-            channels.put(1,new HashMap<>(Map.of("cid","1","pid","0","channel_name","Lobby","channel_flag_permanent","1","channel_flag_semi_permanent","0","channel_description","")));
-            client(10,"Anne <Admin>","user-10",false);client(11,"Guest","user-11",false);client(13,"Query","query",true);
+            channels.put(1,new HashMap<>(Map.of("cid","1","pid","0","channel_name","Lobby","channel_flag_default","1","channel_flag_permanent","1","channel_flag_semi_permanent","0","channel_description","")));
+            client(10,"Anne <Admin>","user-10",false);client(11,"Guest","user-11",false);client(13,"Query","query",true);client(99,"Cerberus Query","own-query",true);
         }
         void client(int id,String name,String uid,boolean query) {
             clients.put(id,new HashMap<>(Map.of("clid",""+id,"cid","1","client_unique_identifier",uid,"client_nickname",name,
@@ -34,7 +34,7 @@ public class TempIntegration {
             var p=command.getParameters();List<Map<String,String>> rows=List.of();
             switch(command.getName()) {
                 case "version": rows=List.of(Map.of("version","6.0.0-fixture"));break;
-                case "whoami": rows=List.of(Map.of("client_id","99","virtualserver_id","1"));break;
+                case "whoami": rows=List.of(Map.of("client_id","99","client_channel_id",clients.get(99).get("cid"),"virtualserver_id","1"));break;
                 case "serverinfo": rows=List.of(Map.of("virtualserver_unique_identifier","fixture-server","virtualserver_name","Temp Channels QA","virtualserver_status","online"));break;
                 case "clientlist": rows=clients.values().stream().map(Map::copyOf).toList();break;
                 case "clientinfo": rows=List.of(Map.copyOf(clients.get(Integer.parseInt(p.get("clid")))));break;
@@ -44,7 +44,7 @@ public class TempIntegration {
                 case "channelcreate":
                     int cid=next++;var channel=new HashMap<String,String>();channel.putAll(p);channel.put("cid",""+cid);channel.put("pid",p.getOrDefault("cpid","0"));
                     channel.putIfAbsent("channel_flag_permanent","0");channel.putIfAbsent("channel_flag_semi_permanent","0");channel.putIfAbsent("channel_description","");
-                    channels.put(cid,channel);rows=List.of(Map.of("cid",""+cid));break;
+                    channels.put(cid,channel);join(99,cid);rows=List.of(Map.of("cid",""+cid));break;
                 case "clientmove":
                     int id=Integer.parseInt(p.get("clid")),target=Integer.parseInt(p.get("cid"));
                     if(!channels.containsKey(target))throw new QueryException(new QueryError(768,"invalid channelID",Map.of()));
@@ -91,7 +91,7 @@ public class TempIntegration {
                     bot.getCommands().handle(new TextMessage(id,client.get("client_unique_identifier"),client.get("client_nickname"),1,parts[2]));
                 }
                 if(line.equals("admin"))bot.getPermissions().grantUser("user-10","tempchannels.admin",1);
-                if(line.equals("dump"))synchronized(query){System.out.println("DUMP "+mapper.writeValueAsString(Map.of("channels",query.channels,"moves",query.moves,"deletes",query.deletes,"groups",query.groups,"messages",query.messages)));}
+                if(line.equals("dump"))synchronized(query){System.out.println("DUMP "+mapper.writeValueAsString(Map.of("channels",query.channels,"moves",query.moves,"queryChannel",query.clients.get(99).get("cid"),"deletes",query.deletes,"groups",query.groups,"messages",query.messages)));}
                 System.out.println("DONE");
             }
         }

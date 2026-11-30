@@ -5,7 +5,7 @@ Kotlin-Plugin für [Cerberus TS](https://github.com/Cerberus-Labs-Technologies/C
 ## Installation
 
 1. Unter **Actions → Build plugin → erfolgreicher Lauf → Artifacts** `plugin-Linux` oder `plugin-Windows` herunterladen und entpacken. Beide enthalten ein JVM-Plugin für JDK 21.
-2. `temp-channels-1.0.0.jar` im Framework unter **Plugins** hochladen und aktivieren. Ein Neustart ist nicht nötig. Bei Updates das alte Plugin zuerst deaktivieren/löschen; dessen Datenverzeichnis bleibt erhalten.
+2. `temp-channels-1.0.1.jar` im Framework unter **Plugins** hochladen und aktivieren. Ein Neustart ist nicht nötig. Bei Updates das alte Plugin zuerst deaktivieren/löschen; dessen Datenverzeichnis bleibt erhalten.
 3. Standardmäßig legt das Plugin den permanenten Erstellungs-Channel **➕ Channel erstellen** an, falls kein eindeutig so benannter Channel existiert. Einen vorhandenen Channel kannst du per ID im Webinterface auswählen.
 4. Erstellungs-Channel betreten: Du erhältst einen Raum **{Nickname}s Channel**, standardmäßig für zehn Clients. Beim erneuten Betreten wird dein vorhandener Raum wiederverwendet. Nach dem letzten Client wird der Raum nach 30 Sekunden gelöscht.
 
@@ -38,6 +38,8 @@ Alias: `!tempchannel`. Bei geändertem Framework-Befehlspräfix gilt dieser anst
 Erstellerrechte über diese Befehle funktionieren ohne zusätzliche TeamSpeak-Channelgruppe. Wer auch die normalen TeamSpeak-Clientaktionen freischalten will, setzt `owner-channel-group-id` auf die passende vorhandene Gruppe. Bei fehlenden Zuweisungsrechten bleibt der Raum benutzbar; der Fehler wird protokolliert.
 
 ## Lebenszyklus und Löschschutz
+
+- Seit **1.0.1** kehrt der eigene ServerQuery-Client nach der Channel-Erstellung und den Plugin-Aktionen in den aktuell als Default markierten Channel zurück. Vor dem Abgleichen wird ein dort zurückgelassener Query-Client ebenfalls zurückgeholt, damit er keine leeren Räume blockiert. Default-ID und eigene Client-ID werden frisch über `channellist -flags` und `whoami` ermittelt; Channel 1 wird nicht vorausgesetzt. HTTP Query benötigt diese Rückkehr nicht. Fehlgeschlagene Rückkehr wird vor der nächsten Verwaltung erneut versucht und als Statusfehler angezeigt. Die Korrektur funktioniert auch mit dem ursprünglichen Framework-API-Snapshot.
 
 - Die Räume sind **echte temporäre TeamSpeak-Channels** mit einer serverseitigen Löschfrist. TeamSpeak räumt sie auch auf, wenn das Plugin pausiert, deaktiviert oder der Bot offline ist.
 - Besitz wird vor dem Verschieben dauerhaft gespeichert und beim Wiederaktivieren/Neustart eingelesen. Gäste dürfen im Raum bleiben, wenn der Ersteller geht. Pro UID wird höchstens ein Raum verwaltet.
@@ -104,7 +106,7 @@ Lesetokens können keine Einstellungen verändern. Es gibt keine API zum erzwung
 ./gradlew clean build verifyIdeSources
 ```
 
-Windows: `.\gradlew.bat clean build verifyIdeSources`. Ergebnis: `build/libs/temp-channels-1.0.0.jar`. Das Plugin-JAR enthält weder Framework-, Kotlin- noch Testklassen. JDK 21 verwenden; IntelliJ als Gradle-Projekt importieren und **Reload All Gradle Projects** ausführen. API und Quellen sind mit SHA-256-Prüfsummen fixiert. Der Workflow baut und testet auf Linux und Windows.
+Windows: `.\gradlew.bat clean build verifyIdeSources`. Ergebnis: `build/libs/temp-channels-1.0.1.jar`. Das Plugin-JAR enthält weder Framework-, Kotlin- noch Testklassen. JDK 21 verwenden; IntelliJ als Gradle-Projekt importieren und **Reload All Gradle Projects** ausführen. API und Quellen sind mit SHA-256-Prüfsummen fixiert. Der Workflow baut und testet auf Linux und Windows.
 
 Die JUnit-Tests prüfen Erstellung/Wiederverwendung, Limits, Besitzerrechte, Löschrennen, dauerhafte Zuordnungen, Neustarts, Serverwechsel, Exceptions und die tatsächlich gebaute JAR-Datei. Die vollständige Integration mit Framework und Browser ist ebenfalls wiederholbar:
 
